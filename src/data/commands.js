@@ -29,7 +29,6 @@ export const LEVELS = {
 export const BUILTIN_COMMANDS = [
   // 身体维护
   { id: 'body-001', text: '喝一杯水', dimension: 'body', level: 1, minutes: 2, tags: [] },
-  { id: 'body-002', text: '拉开窗帘看看外面', dimension: 'body', level: 1, minutes: 1, tags: [] },
   { id: 'body-003', text: '站起来伸个大懒腰', dimension: 'body', level: 1, minutes: 1, tags: [] },
   { id: 'body-004', text: '洗脸刷牙', dimension: 'body', level: 2, minutes: 5, tags: [] },
   { id: 'body-005', text: '给自己做一顿简餐', dimension: 'body', level: 3, minutes: 20, tags: [] },
@@ -50,7 +49,6 @@ export const BUILTIN_COMMANDS = [
   { id: 'skill-005', text: '完成1个小功能', dimension: 'skill', level: 5, minutes: 60, tags: [] },
 
   // 社交不断线
-  { id: 'social-001', text: '打开微信看一眼', dimension: 'social', level: 1, minutes: 1, tags: [] },
   { id: 'social-002', text: '回1条未读消息', dimension: 'social', level: 2, minutes: 5, tags: [] },
   { id: 'social-003', text: '给1个前同事发"最近怎么样"', dimension: 'social', level: 3, minutes: 5, tags: ['需他人'] },
   { id: 'social-004', text: '约1个朋友周末喝咖啡', dimension: 'social', level: 4, minutes: 10, tags: ['需他人'] },
@@ -63,13 +61,11 @@ export const BUILTIN_COMMANDS = [
   { id: 'emotion-005', text: '看1集轻松的剧', dimension: 'emotion', level: 3, minutes: 30, tags: [] },
 
   // 环境整理
-  { id: 'env-001', text: '扔掉桌上1样垃圾', dimension: 'environment', level: 1, minutes: 1, tags: [] },
   { id: 'env-002', text: '整理桌面一角', dimension: 'environment', level: 2, minutes: 10, tags: [] },
   { id: 'env-003', text: '洗1件衣服', dimension: 'environment', level: 3, minutes: 15, tags: [] },
   { id: 'env-004', text: '收拾房间15分钟', dimension: 'environment', level: 4, minutes: 15, tags: [] },
 
   // 经济感知
-  { id: 'money-001', text: '打开记账App看一眼', dimension: 'money', level: 1, minutes: 1, tags: [] },
   { id: 'money-002', text: '记今天的1笔账', dimension: 'money', level: 2, minutes: 3, tags: [] },
   { id: 'money-003', text: '看1次账户余额', dimension: 'money', level: 3, minutes: 5, tags: [] },
 ]

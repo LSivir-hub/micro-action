@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { getCheckins, clearAll, exportAll } from '../lib/storage.js'
+import {
+  getCheckins,
+  clearAll,
+  exportAll,
+  getAiConfig,
+  saveAiConfig,
+  addCustomCommands,
+  getCustomCommands,
+} from '../lib/storage.js'
+import { generateCommands } from '../lib/ai.js'
 import { DIMENSIONS } from '../data/commands.js'
 
 // ========= 日期工具 =========
@@ -136,6 +145,148 @@ function CheckinRow({ c }) {
   )
 }
 
+// ========= AI 生成面板 =========
+function AiPanel({ onGenerated }) {
+  const [open, setOpen] = useState(false)
+  const [cfg, setCfg] = useState(() => getAiConfig())
+  const [count, setCount] = useState(20)
+  const [loading, setLoading] = useState(false)
+  const [msg, setMsg] = useState(null) // { type: 'ok'|'err', text }
+
+  const customCount = getCustomCommands().length
+
+  function updateCfg(patch) {
+    const next = { ...cfg, ...patch }
+    setCfg(next)
+    saveAiConfig(next)
+  }
+
+  async function handleGenerate() {
+    setMsg(null)
+    if (!cfg.apiKey.trim()) {
+      setMsg({ type: 'err', text: '请先填写 API Key' })
+      return
+    }
+    setLoading(true)
+    try {
+      const { accepted, rejected } = await generateCommands(count)
+      if (accepted.length === 0) {
+        setMsg({ type: 'err', text: 'AI 没有返回有效指令，请重试' })
+      } else {
+        const ts = Date.now()
+        const withIds = accepted.map((c, i) => ({
+          ...c,
+          id: `ai-${ts}-${i}`,
+          tags: ['AI'],
+        }))
+        addCustomCommands(withIds)
+        setMsg({
+          type: 'ok',
+          text: `已加入 ${accepted.length} 条${
+            rejected > 0 ? `，过滤 ${rejected} 条` : ''
+          }`,
+        })
+        onGenerated && onGenerated()
+      }
+    } catch (e) {
+      setMsg({ type: 'err', text: e.message || '生成失败' })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (!open) {
+    return (
+      <div className="pt-4 pb-2 text-center">
+        <button
+          onClick={() => setOpen(true)}
+          className="text-sm text-stone-500 underline"
+        >
+          AI 生成指令（当前自定义 {customCount} 条）
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-white rounded-3xl p-5 border border-stone-100 space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="text-sm font-medium text-stone-700">AI 生成指令</div>
+        <button
+          onClick={() => setOpen(false)}
+          className="text-xs text-stone-400"
+        >
+          收起
+        </button>
+      </div>
+
+      <div className="space-y-3">
+        <div>
+          <div className="text-xs text-stone-500 mb-1">智谱 API Key</div>
+          <input
+            type="password"
+            value={cfg.apiKey}
+            onChange={(e) => updateCfg({ apiKey: e.target.value })}
+            placeholder="在 open.bigmodel.cn 申请，存在浏览器本地"
+            className="w-full px-3 py-2 border border-stone-200 rounded-xl text-sm"
+          />
+        </div>
+
+        <div className="flex gap-3">
+          <div className="flex-1">
+            <div className="text-xs text-stone-500 mb-1">模型</div>
+            <select
+              value={cfg.model}
+              onChange={(e) => updateCfg({ model: e.target.value })}
+              className="w-full px-3 py-2 border border-stone-200 rounded-xl text-sm bg-white"
+            >
+              <option value="glm-4-flash">glm-4-flash（快/省）</option>
+              <option value="glm-4.5-flash">glm-4.5-flash</option>
+              <option value="glm-4-plus">glm-4-plus（高质量）</option>
+              <option value="glm-4.5">glm-4.5</option>
+            </select>
+          </div>
+          <div className="w-28">
+            <div className="text-xs text-stone-500 mb-1">生成数量</div>
+            <input
+              type="number"
+              min="1"
+              max="50"
+              value={count}
+              onChange={(e) =>
+                setCount(Math.max(1, Math.min(50, Number(e.target.value) || 1)))
+              }
+              className="w-full px-3 py-2 border border-stone-200 rounded-xl text-sm"
+            />
+          </div>
+        </div>
+
+        <button
+          onClick={handleGenerate}
+          disabled={loading}
+          className="w-full py-3 bg-amber-600 hover:bg-amber-700 disabled:bg-stone-300 text-white rounded-2xl font-medium transition"
+        >
+          {loading ? '生成中…' : '生成并加入池子'}
+        </button>
+
+        {msg && (
+          <div
+            className={`text-xs text-center ${
+              msg.type === 'ok' ? 'text-emerald-600' : 'text-rose-600'
+            }`}
+          >
+            {msg.text}
+          </div>
+        )}
+
+        <div className="text-xs text-stone-400 leading-relaxed">
+          当前自定义池 {customCount} 条。API Key 仅存本地 localStorage，清缓存会丢。
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ========= 主组件 =========
 export default function HistoryView() {
   const [checkins, setCheckins] = useState(() => getCheckins())
@@ -162,10 +313,13 @@ export default function HistoryView() {
 
   if (checkins.length === 0) {
     return (
-      <div className="py-20 text-center text-stone-400 leading-loose">
-        还没打过卡。
-        <br />
-        今天先这样，不用很厉害。
+      <div className="space-y-6">
+        <div className="py-16 text-center text-stone-400 leading-loose">
+          还没打过卡。
+          <br />
+          今天先这样，不用很厉害。
+        </div>
+        <AiPanel />
       </div>
     )
   }
@@ -211,8 +365,11 @@ export default function HistoryView() {
         ))}
       </div>
 
+      {/* AI 生成入口 */}
+      <AiPanel />
+
       {/* 调试入口 */}
-      <div className="pt-8 pb-4 text-center space-x-6 text-xs text-stone-400">
+      <div className="pt-4 pb-4 text-center space-x-6 text-xs text-stone-400">
         <button onClick={handleExport} className="underline">
           导出 JSON
         </button>

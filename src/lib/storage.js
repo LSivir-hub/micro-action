@@ -7,6 +7,7 @@ const KEYS = {
   customCommands: 'ma:customCommands',
   deletedBuiltinIds: 'ma:deletedBuiltinIds',
   recentPushed: 'ma:recentPushed',
+  aiConfig: 'ma:aiConfig',
 }
 
 // 本地日期 YYYY-MM-DD（避免 UTC 时区跨日问题）
@@ -68,9 +69,28 @@ export function addCustomCommand(cmd) {
   writeJSON(KEYS.customCommands, list)
 }
 
+// 批量追加（AI 生成一批后使用）
+export function addCustomCommands(cmds) {
+  if (!Array.isArray(cmds) || cmds.length === 0) return
+  const list = getCustomCommands()
+  list.push(...cmds)
+  writeJSON(KEYS.customCommands, list)
+}
+
 export function deleteCustomCommand(id) {
   const list = getCustomCommands().filter((c) => c.id !== id)
   writeJSON(KEYS.customCommands, list)
+}
+
+// ========= AI 配置 =========
+// { apiKey: string, model: string }
+
+export function getAiConfig() {
+  return readJSON(KEYS.aiConfig, { apiKey: '', model: 'glm-4-flash' })
+}
+
+export function saveAiConfig(cfg) {
+  writeJSON(KEYS.aiConfig, cfg)
 }
 
 // ========= 内置指令的"软删除"记录 =========
