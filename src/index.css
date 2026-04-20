@@ -9,6 +9,12 @@ html, body, #root {
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  background-color: #faf9f7;
+  /* 桌面两侧显现的外层背景，手机上 max-w-md 容器会覆盖看不到 */
+  background-color: #efede8;
   color: #2c2c2c;
+}
+
+/* 手机内容容器的内层背景 */
+.app-shell {
+  background-color: #faf9f7;
 }
